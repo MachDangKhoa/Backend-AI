@@ -1,0 +1,28 @@
+data/
+templates/
+features/
+*.pkl
+# Bỏ qua thư mục .venv (virtual environment)
+.venv/
+venv/
+__pycache__/
+NCKH/
+temp_image/
+1.jpg
+1_NHSN.jpg
+2.jpg
+3.jpg
+i2.jpg
+i3.jpg
+i5.jpg
+Loi_ich.docx
+taty.jpg
+test_image.jpg
+# Bỏ qua tệp features.pkl
+features/features.pkl
+
+# Bỏ qua các tệp MySQL
+templates/mysql_data/ibdata1
+templates/mysql_data/ib_logfile0
+templates/mysql_data/ib_logfile1
+

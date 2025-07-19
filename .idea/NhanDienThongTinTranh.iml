@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="PYTHON_MODULE" version="4">
+  <component name="NewModuleRootManager">
+    <content url="file://$MODULE_DIR$">
+      <excludeFolder url="file://$MODULE_DIR$/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/templates/vhost/config" />
+      <excludeFolder url="file://$MODULE_DIR$/templates/vhost/ssl_saved" />
+      <excludeFolder url="file://$MODULE_DIR$/templates/website/default" />
+      <excludeFolder url="file://$MODULE_DIR$/templates/website/laravel_12/vendor" />
+      <excludeFolder url="file://$MODULE_DIR$/features" />
+      <excludeFolder url="file://$MODULE_DIR$/proxy/data" />
+      <excludeFolder url="file://$MODULE_DIR$/temp_image" />
+      <excludeFolder url="file://$MODULE_DIR$/templates" />
+      <excludeFolder url="file://$MODULE_DIR$/venv" />
+    </content>
+    <orderEntry type="jdk" jdkName="Python 3.9 (NhanDienThongTinTranh)" jdkType="Python SDK" />
+    <orderEntry type="sourceFolder" forTests="false" />
+  </component>
+  <component name="PyDocumentationSettings">
+    <option name="format" value="PLAIN" />
+    <option name="myDocStringFormat" value="Plain" />
+  </component>
+</module>
