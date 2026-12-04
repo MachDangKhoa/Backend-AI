@@ -1,15 +1,39 @@
-import torch
-from torchvision import models, transforms
-from PIL import Image
-import numpy as np
-import cv2
+import threading
 
-# Định nghĩa hàm trích xuất đặc trưng
+import cv2
+import numpy as np
+import torch
+from PIL import Image
+from torchvision import models, transforms
+
+_device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+_model = None
+_model_lock = threading.Lock()
+
+# Tạo transform 1 lần, không tạo lại mỗi lần gọi
+_transform = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+])
+
+
+def _get_model():
+    """Chỉ load model ở lần gọi đầu tiên, các lần sau dùng lại."""
+    global _model
+    if _model is None:
+        with _model_lock:
+            if _model is None:
+                model = models.vit_b_16(weights=models.ViT_B_16_Weights.IMAGENET1K_V1)
+                _model = model.to(_device).eval()
+    return _model
+
+
 def extract_dino_features(image_path):
     """
-    Trích xuất đặc trưng của ảnh sử dụng Vision Transformer (ViT) - DINOv2.
+    Trích xuất đặc trưng của ảnh sử dụng ViT-B/16.
+    Nhận đường dẫn (str) hoặc ảnh BGR dạng numpy.ndarray.
     """
-    # Tải ảnh và chuyển sang định dạng RGB
     if isinstance(image_path, np.ndarray):
         image = Image.fromarray(cv2.cvtColor(image_path, cv2.COLOR_BGR2RGB))
     elif isinstance(image_path, str):
@@ -17,22 +41,9 @@ def extract_dino_features(image_path):
     else:
         raise ValueError("Input image_path must be a file path (str) or a numpy.ndarray.")
 
-    # Tiền xử lý ảnh trước khi đưa vào mô hình DINOv2 (ViT)
-    transform = transforms.Compose([
-        transforms.Resize((224, 224)),  # Resize ảnh cho phù hợp với DINOv2
-        transforms.ToTensor(),  # Chuyển đổi ảnh thành tensor
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])  # Normalization cho ViT
-    ])
-    image = transform(image).unsqueeze(0)  # Thêm chiều batch
+    tensor = _transform(image).unsqueeze(0).to(_device)
 
-    # Khởi tạo mô hình ViT (sử dụng pretrained ViT từ torchvision)
-    model = models.vision_transformer.vit_b_16(pretrained=True)
-    model.eval()  # Chuyển mô hình về chế độ đánh giá (evaluation)
+    with torch.inference_mode():
+        features = _get_model()(tensor)
 
-    # Dự đoán đặc trưng của ảnh
-    with torch.no_grad():
-        features = model(image)
-
-    # Chuyển tensor thành numpy array để sử dụng
-    features = features.squeeze().cpu().numpy()
-    return features
+    return features.squeeze().cpu().numpy()
